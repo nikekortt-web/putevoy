@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Путевой лист</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%231B1C1F'/%3E%3Cpath d='M10 62 L10 50 L18 40 L60 40 L68 50 L90 50 L90 62 L84 62 A8 8 0 1 1 68 62 L38 62 A8 8 0 1 1 22 62 Z' fill='%23E8A93A'/%3E%3Ccircle cx='30' cy='62' r='6' fill='%231B1C1F'/%3E%3Ccircle cx='76' cy='62' r='6' fill='%231B1C1F'/%3E%3Crect x='20' y='44' width='16' height='12' fill='%231B1C1F'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%231B1C1F'/%3E%3Cpath d='M10 62 L10 50 L18 40 L60 40 L68 50 L90 50 L90 62 L84 62 A8 8 0 1 1 68 62 L38 62 A8 8 0 1 1 22 62 Z' fill='%23E8A93A'/%3E%3Ccircle cx='30' cy='62' r='6' fill='%231B1C1F'/%3E%3Ccircle cx='76' cy='62' r='6' fill='%231B1C1F'/%3E%3Crect x='20' y='44' width='16' height='12' fill='%231B1C1F'/%3E%3C/svg%3E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Путевой лист">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+:root{
+  --asphalt-0:#1B1C1F;
+  --asphalt-1:#232529;
+  --asphalt-2:#2C2F34;
+  --line:#3C3F45;
+  --line-soft:#33353A;
+  --text-hi:#F0EDE5;
+  --text-mid:#B7B4AC;
+  --text-low:#82807A;
+  --amber:#E8A93A;
+  --amber-dim:#8A6A2C;
+  --green:#5FA877;
+  --green-dim:#3B6B4C;
+  --red:#C4574A;
+}
+*{box-sizing:border-box;}
+body{
+  margin:0;
+  background:var(--asphalt-0);
+  color:var(--text-hi);
+  font-family:'JetBrains Mono',monospace;
+  padding:0;
+}
+.wrap{max-width:720px;margin:0 auto;padding:28px 20px 60px;}
+
+.head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  border-bottom:2px dashed var(--amber-dim);
+  padding-bottom:16px;
+  margin-bottom:22px;
+}
+.head h1{
+  font-family:'Oswald',sans-serif;
+  font-weight:600;
+  font-size:22px;
+  letter-spacing:0.5px;
+  margin:0;
+  text-transform:uppercase;
+  color:var(--text-hi);
+}
+.head .sub{color:var(--text-low);font-size:12px;margin-top:4px;letter-spacing:1px;}
+.navbtn{
+  background:none;
+  border:1px solid var(--line);
+  color:var(--text-mid);
+  font-family:'Oswald',sans-serif;
+  font-size:13px;
+  padding:8px 12px;
+  cursor:pointer;
+  border-radius:2px;
+}
+.navbtn:hover{border-color:var(--amber-dim);color:var(--amber);}
+.monthnav{display:flex;align-items:center;gap:10px;}
+.monthnav span{font-family:'Oswald',sans-serif;font-size:14px;color:var(--text-mid);min-width:130px;text-align:center;}
+
+.stats{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:10px;
+  margin-bottom:26px;
+}
+.stat{
+  background:var(--asphalt-1);
+  border:1px solid var(--line-soft);
+  padding:14px 12px;
+  border-radius:3px;
+}
+.stat .n{font-family:'Oswald',sans-serif;font-size:26px;font-weight:600;color:var(--amber);}
+.stat .l{font-size:11px;color:var(--text-low);text-transform:uppercase;letter-spacing:0.5px;margin-top:2px;}
+
+.days{display:flex;flex-direction:column;}
+.day{
+  display:grid;
+  grid-template-columns:56px 92px 1fr auto auto;
+  align-items:center;
+  gap:10px;
+  padding:9px 6px;
+  border-bottom:1px solid var(--line-soft);
+}
+.day.weekend .dnum{color:var(--amber);}
+.day.today{background:var(--asphalt-2);border-radius:3px;}
+.week-gap{border-bottom:1px dashed var(--amber-dim);margin-bottom:4px;}
+
+.dnum{font-family:'Oswald',sans-serif;font-size:17px;color:var(--text-hi);}
+.dname{font-size:10px;color:var(--text-low);text-transform:uppercase;}
+
+select.status{
+  background:var(--asphalt-2);
+  border:1px solid var(--line);
+  color:var(--text-mid);
+  font-family:'JetBrains Mono',monospace;
+  font-size:12px;
+  padding:6px 6px;
+  border-radius:2px;
+}
+select.status.full{color:var(--green);border-color:var(--green-dim);}
+select.status.off{color:var(--text-low);}
+
+input.hours{
+  width:48px;
+  background:var(--asphalt-2);
+  border:1px solid var(--line);
+  color:var(--text-hi);
+  font-family:'JetBrains Mono',monospace;
+  font-size:12px;
+  padding:6px 4px;
+  border-radius:2px;
+  text-align:center;
+}
+input.hours::placeholder{color:var(--text-low);}
+
+.fuelbtn{
+  width:32px;height:32px;
+  border:1px solid var(--line);
+  background:var(--asphalt-2);
+  color:var(--text-low);
+  cursor:pointer;
+  border-radius:2px;
+  font-size:15px;
+  display:flex;align-items:center;justify-content:center;
+}
+.fuelbtn.on{background:var(--green-dim);border-color:var(--green);color:var(--text-hi);}
+
+.note{
+  grid-column:1/-1;
+  margin-top:4px;
+}
+.note input{
+  width:100%;
+  background:none;
+  border:none;
+  border-bottom:1px dotted var(--line);
+  color:var(--text-mid);
+  font-family:'JetBrains Mono',monospace;
+  font-size:11px;
+  padding:4px 0;
+}
+.note input::placeholder{color:var(--text-low);}
+.note input:focus{outline:none;border-bottom-color:var(--amber-dim);}
+
+.legend{
+  margin-top:24px;
+  font-size:11px;
+  color:var(--text-low);
+  display:flex;
+  gap:16px;
+  flex-wrap:wrap;
+}
+.legend span{display:flex;align-items:center;gap:5px;}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;}
+.dot.g{background:var(--green);}
+.dot.a{background:var(--amber);}
+
+.foot{
+  margin-top:24px;
+  font-size:11px;
+  color:var(--text-low);
+  text-align:center;
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="head">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <svg width="40" height="40" viewBox="0 0 100 100" style="flex-shrink:0;">
+        <path d="M10 62 L10 50 L18 40 L60 40 L68 50 L90 50 L90 62 L84 62 A8 8 0 1 1 68 62 L38 62 A8 8 0 1 1 22 62 Z" fill="var(--amber)"/>
+        <circle cx="30" cy="62" r="6" fill="var(--asphalt-0)"/>
+        <circle cx="76" cy="62" r="6" fill="var(--asphalt-0)"/>
+        <rect x="20" y="44" width="16" height="12" fill="var(--asphalt-0)"/>
+      </svg>
+      <div>
+        <h1 id="monthTitle">Путевой лист</h1>
+        <div class="sub">учёт смен · заправок · переработки</div>
+      </div>
+    </div>
+    <div class="monthnav">
+      <button class="navbtn" id="prevBtn">‹</button>
+      <span id="monthLabel"></span>
+      <button class="navbtn" id="nextBtn">›</button>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="n" id="statDays">0</div><div class="l">полных дней</div></div>
+    <div class="stat"><div class="n" id="statHours">0</div><div class="l">переработка, ч</div></div>
+    <div class="stat"><div class="n" id="statFuel">0</div><div class="l">заправок</div></div>
+  </div>
+
+  <div class="days" id="daysList"></div>
+
+  <div class="legend">
+    <span><span class="dot g"></span> заправился</span>
+    <span><span class="dot a"></span> выходной / сегодня</span>
+  </div>
+
+  <div class="foot" id="saveStatus">сохранено</div>
+</div>
+
+<script>
+const WEEKDAYS = ['вс','пн','вт','ср','чт','пт','сб'];
+const MONTHS = ['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
+
+let current = new Date();
+current.setDate(1);
+
+function monthKey(d){
+  return 'log-' + d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0');
+}
+
+async function loadMonth(d){
+  const key = monthKey(d);
+  try{
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : {};
+  }catch(e){
+    return {};
+  }
+}
+
+async function saveMonth(d, data){
+  const key = monthKey(d);
+  const status = document.getElementById('saveStatus');
+  try{
+    localStorage.setItem(key, JSON.stringify(data));
+    status.textContent = 'сохранено на этом устройстве';
+  }catch(e){
+    status.textContent = 'ошибка сохранения';
+  }
+}
+
+function daysInMonth(d){
+  return new Date(d.getFullYear(), d.getMonth()+1, 0).getDate();
+}
+
+let monthData = {};
+let saveTimer = null;
+
+function queueSave(){
+  const status = document.getElementById('saveStatus');
+  status.textContent = 'сохранение…';
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(()=>saveMonth(current, monthData), 400);
+}
+
+function updateStats(){
+  let fullDays=0, hours=0, fuel=0;
+  Object.values(monthData).forEach(rec=>{
+    if(rec.status==='full') fullDays++;
+    hours += Number(rec.hours)||0;
+    if(rec.fuel) fuel++;
+  });
+  document.getElementById('statDays').textContent = fullDays;
+  document.getElementById('statHours').textContent = hours;
+  document.getElementById('statFuel').textContent = fuel;
+}
+
+async function render(){
+  document.getElementById('monthLabel').textContent = MONTHS[current.getMonth()] + ' ' + current.getFullYear();
+  document.getElementById('monthTitle').textContent = 'Путевой лист';
+  monthData = await loadMonth(current);
+
+  const list = document.getElementById('daysList');
+  list.innerHTML = '';
+  const total = daysInMonth(current);
+  const todayStr = new Date().toDateString();
+
+  for(let day=1; day<=total; day++){
+    const dateObj = new Date(current.getFullYear(), current.getMonth(), day);
+    const wd = dateObj.getDay();
+    const isWeekend = (wd===0 || wd===6);
+    const isToday = dateObj.toDateString() === todayStr;
+    const key = String(day);
+    if(!monthData[key]) monthData[key] = {status:'', hours:'', fuel:false, note:''};
+    const rec = monthData[key];
+
+    const row = document.createElement('div');
+    row.className = 'day' + (isWeekend?' weekend':'') + (isToday?' today':'');
+    if(wd===1 && day!==1) row.classList.add('week-gap');
+
+    row.innerHTML = `
+      <div>
+        <div class="dnum">${day}</div>
+        <div class="dname">${WEEKDAYS[wd]}</div>
+      </div>
+      <select class="status ${rec.status}">
+        <option value="" ${rec.status===''?'selected':''}>—</option>
+        <option value="full" ${rec.status==='full'?'selected':''}>полный</option>
+        <option value="half" ${rec.status==='half'?'selected':''}>неполный</option>
+        <option value="off" ${rec.status==='off'?'selected':''}>выходной</option>
+      </select>
+      <div></div>
+      <input class="hours" type="number" min="0" step="0.5" placeholder="переработка" value="${rec.hours}">
+      <button class="fuelbtn ${rec.fuel?'on':''}" title="заправился">⛽</button>
+      <div class="note"><input type="text" placeholder="заметка (простой на заправке, причина и т.д.)" value="${rec.note||''}"></div>
+    `;
+
+    const statusEl = row.querySelector('.status');
+    statusEl.addEventListener('change', e=>{
+      rec.status = e.target.value;
+      statusEl.className = 'status ' + rec.status;
+      updateStats();
+      queueSave();
+    });
+
+    const hoursEl = row.querySelector('.hours');
+    hoursEl.addEventListener('input', e=>{
+      rec.hours = e.target.value;
+      updateStats();
+      queueSave();
+    });
+
+    const fuelEl = row.querySelector('.fuelbtn');
+    fuelEl.addEventListener('click', ()=>{
+      rec.fuel = !rec.fuel;
+      fuelEl.classList.toggle('on', rec.fuel);
+      updateStats();
+      queueSave();
+    });
+
+    const noteEl = row.querySelector('.note input');
+    noteEl.addEventListener('input', e=>{
+      rec.note = e.target.value;
+      queueSave();
+    });
+
+    list.appendChild(row);
+  }
+
+  updateStats();
+}
+
+document.getElementById('prevBtn').addEventListener('click', ()=>{
+  current.setMonth(current.getMonth()-1);
+  render();
+});
+document.getElementById('nextBtn').addEventListener('click', ()=>{
+  current.setMonth(current.getMonth()+1);
+  render();
+});
+
+render();
+</script>
+</body>
+</html>
